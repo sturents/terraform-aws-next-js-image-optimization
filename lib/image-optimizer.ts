@@ -4,7 +4,7 @@ import { URL, UrlWithParsedQuery } from 'url';
 import { Pixel } from '@millihq/pixel-core';
 import { ImageConfig } from 'next/dist/shared/lib/image-config';
 import nodeFetch from 'node-fetch';
-import S3 from 'aws-sdk/clients/s3';
+import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
 
 /* -----------------------------------------------------------------------------
  * Types
@@ -15,7 +15,7 @@ type RequestMock = {
 };
 
 type S3Config = {
-  s3: S3;
+  s3: S3Client;
   bucket: string;
 };
 
@@ -60,12 +60,12 @@ async function imageOptimizer(
           ? url.href.substring(1)
           : url.href;
 
-        const object = await s3Config.s3
-          .getObject({
+        const object = await s3Config.s3.send(
+          new GetObjectCommand({
             Key: trimmedKey,
             Bucket: s3Config.bucket,
           })
-          .promise();
+        );
 
         if (!object.Body) {
           throw new Error(`Could not fetch image ${trimmedKey} from bucket.`);
@@ -82,7 +82,7 @@ async function imageOptimizer(
           // originCacheControl = object.CacheControl;
         }
 
-        res.write(object.Body);
+        res.write(Buffer.from(await object.Body.transformToByteArray()));
         res.end();
       } else if (baseOriginUrl || headers.referer) {
         let originBaseUrl = '';

@@ -20,7 +20,7 @@ module "image_optimizer" {
   function_name = var.deployment_name
   description   = "Managed by Terraform Next.js image optimizer"
   handler       = "handler.handler"
-  runtime       = "nodejs14.x"
+  runtime       = "nodejs26.x"
   memory_size   = var.lambda_memory_size
   timeout       = var.lambda_timeout
   publish       = true
@@ -122,7 +122,7 @@ locals {
 
   origin_shield_region = var.cloudfront_origin_shield_region == "auto" ? lookup(
     local.origin_shield_region_mapping,
-    data.aws_region.current.name,
+    data.aws_region.current.region,
     null
   ) : var.cloudfront_origin_shield_region
 

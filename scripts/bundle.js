@@ -19,8 +19,9 @@ async function main() {
     base: workspaceRoot,
     processCwd: process.cwd(),
     ignore: [
-      // aws-sdk is already provided in Lambda images
-      '**/aws-sdk/**/*',
+      // AWS SDK v3 is already provided in Lambda images
+      '**/@aws-sdk/**/*',
+      '**/@smithy/**/*',
       // next server files not required for minimal mode
       // https://github.com/vercel/next.js/blob/canary/scripts/trace-next-server.js#L76
       'node_modules/next/dist/pages/**/*',

@@ -1,14 +1,39 @@
 import { randomBytes } from 'crypto';
-import { promises as fs, createReadStream } from 'fs';
+import { promises as fs } from 'fs';
 import * as path from 'path';
 
-import S3 from 'aws-sdk/clients/s3';
+import {
+  CreateBucketCommand,
+  PutBucketPolicyCommand,
+  PutObjectCommand,
+  S3Client,
+  S3ClientConfig,
+} from '@aws-sdk/client-s3';
 import { lookup as lookupMimeType } from 'mime-types';
+
+/**
+ * Client config for the local S3 emulator used in tests
+ */
+export function localS3ClientConfig(endpoint: string): S3ClientConfig {
+  return {
+    region: 'us-east-1',
+    endpoint: `http://${endpoint}`,
+    forcePathStyle: true,
+    credentials: {
+      accessKeyId: 'test',
+      secretAccessKey: 'testtest',
+    },
+    // S3-compatible emulators don't necessarily support the newer flexible
+    // checksum headers that are sent by default
+    requestChecksumCalculation: 'WHEN_REQUIRED',
+    responseChecksumValidation: 'WHEN_REQUIRED',
+  };
+}
 
 // Upload the content of the dirPath to the bucket
 // https://stackoverflow.com/a/46213474/831465
 async function uploadDir(
-  s3: S3,
+  s3: S3Client,
   s3Path: string,
   bucketName: string,
   cacheControl?: string
@@ -28,20 +53,20 @@ async function uploadDir(
   await Promise.all(
     files
       .filter((filePath) => !filePath.includes('.DS_Store'))
-      .map((filePath) => {
+      .map(async (filePath) => {
         // Restore the relative structure
         const objectKey = path.relative(s3Path, filePath);
         const contentType = lookupMimeType(filePath);
-        return s3
-          .putObject({
+        return s3.send(
+          new PutObjectCommand({
             Key: objectKey,
             Bucket: bucketName,
-            Body: createReadStream(filePath),
+            Body: await fs.readFile(filePath),
             CacheControl: cacheControl,
             ContentType:
               typeof contentType === 'string' ? contentType : undefined,
           })
-          .promise();
+        );
       })
   );
 
@@ -53,7 +78,7 @@ async function uploadDir(
  * Returns the bucket name
  */
 export async function s3PublicDir(
-  s3: S3,
+  s3: S3Client,
   dirPath: string,
   cacheControl?: string
 ): Promise<{ bucketName: string; files: string[] }> {
@@ -98,13 +123,13 @@ export async function s3PublicDir(
     }`,
   };
 
-  await s3
-    .createBucket({
+  await s3.send(
+    new CreateBucketCommand({
       Bucket: bucketName,
       ACL: 'public-read',
     })
-    .promise();
-  await s3.putBucketPolicy(bucketPolicy).promise();
+  );
+  await s3.send(new PutBucketPolicyCommand(bucketPolicy));
 
   const files = await uploadDir(s3, dirPath, bucketName, cacheControl);
 
