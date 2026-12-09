@@ -88,10 +88,12 @@ jobs:
 
     steps:
       - name: Setup AWS SAM
-        run: |
-          brew tap aws/tap
-          brew install aws-sam-cli
-          sam --version
+        uses: aws-actions/setup-sam@v3
+        with:
+          use-installer: true
+
+      - name: Print AWS SAM version
+        run: sam --version
 
       - uses: actions/checkout@v7
 
