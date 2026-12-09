@@ -9,7 +9,7 @@
 const http = require('http');
 
 const { imageOptimizer } = require('@millihq/tf-next-image-optimization');
-const S3 = require('aws-sdk/clients/s3');
+const { S3Client } = require('@aws-sdk/client-s3');
 
 async function invoke({
   port,
@@ -24,7 +24,7 @@ async function invoke({
       parsedUrl,
       s3Config: s3Config
         ? {
-            s3: new S3(s3Config.options),
+            s3: new S3Client(s3Config.options),
             bucket: s3Config.bucket,
           }
         : undefined,

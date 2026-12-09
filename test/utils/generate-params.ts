@@ -18,8 +18,8 @@ export function generateParams(
   const encodedUrl = encodeURIComponent(url);
   const params = new URLSearchParams();
   params.append('url', url);
-  options.q && params.append('q', options.q);
-  options.w && params.append('w', options.w);
+  if (options.q) params.append('q', options.q);
+  if (options.w) params.append('w', options.w);
 
   const parsedUrl = parseUrl(`/?${params.toString()}`, true);
 

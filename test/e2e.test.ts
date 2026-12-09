@@ -2,13 +2,15 @@ import * as path from 'path';
 import { URLSearchParams } from 'url';
 
 import { generateAPISAM, APISAMGenerator } from '@millihq/sammy';
-import S3 from 'aws-sdk/clients/s3';
+import { S3Client } from '@aws-sdk/client-s3';
 import { extension as extensionMimeType } from 'mime-types';
 
-import { s3PublicDir } from './utils/s3-public-dir';
+import { localS3ClientConfig, s3PublicDir } from './utils/s3-public-dir';
 import { getLocalIpAddressFromHost } from './utils/host-ip-address';
 
-const NODE_RUNTIME = 'nodejs14.x';
+// sammy's types only list older runtimes, but the value is passed through
+// unchanged to the SAM template
+const NODE_RUNTIME = 'nodejs26.x' as 'nodejs14.x';
 // Environment variables that should be set in the Lambda environment
 const ENVIRONMENT_VARIABLES = {
   NODE_ENV: 'production',
@@ -28,19 +30,11 @@ describe('[e2e]', () => {
   const fixturesDir = path.resolve(__dirname, './fixtures');
   const cacheControlHeader = 'public, max-age=123456';
   let fixtureBucketName: string;
-  let s3: S3;
+  let s3: S3Client;
 
   beforeAll(async () => {
     // Upload the fixtures to public S3 server
-    const S3options: S3.Types.ClientConfiguration = {
-      accessKeyId: 'test',
-      secretAccessKey: 'testtest',
-      endpoint: s3Endpoint,
-      s3ForcePathStyle: true,
-      signatureVersion: 'v4',
-      sslEnabled: false,
-    };
-    s3 = new S3(S3options);
+    s3 = new S3Client(localS3ClientConfig(s3Endpoint));
 
     const upload = await s3PublicDir(s3, fixturesDir, cacheControlHeader);
     fixtureBucketName = upload.bucketName;
@@ -337,14 +331,9 @@ describe('[e2e]', () => {
             environment: {
               ...ENVIRONMENT_VARIABLES,
               TF_NEXTIMAGE_SOURCE_BUCKET: fixtureBucketName,
-              __DEBUG__USE_LOCAL_BUCKET: JSON.stringify({
-                accessKeyId: 'test',
-                secretAccessKey: 'testtest',
-                endpoint: s3Endpoint,
-                s3ForcePathStyle: true,
-                signatureVersion: 'v4',
-                sslEnabled: false,
-              }),
+              __DEBUG__USE_LOCAL_BUCKET: JSON.stringify(
+                localS3ClientConfig(s3Endpoint)
+              ),
             },
           },
         },
@@ -408,14 +397,9 @@ describe('[e2e]', () => {
                 'image/avif',
                 'image/webp',
               ]),
-              __DEBUG__USE_LOCAL_BUCKET: JSON.stringify({
-                accessKeyId: 'test',
-                secretAccessKey: 'testtest',
-                endpoint: s3Endpoint,
-                s3ForcePathStyle: true,
-                signatureVersion: 'v4',
-                sslEnabled: false,
-              }),
+              __DEBUG__USE_LOCAL_BUCKET: JSON.stringify(
+                localS3ClientConfig(s3Endpoint)
+              ),
             },
           },
         },
