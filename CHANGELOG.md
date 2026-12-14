@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Lambda runtime updated from `nodejs14.x` to `nodejs26.x`
+- Minimum required AWS provider version is now `6.58` (first version that supports the `nodejs26.x` runtime)
+- Migrates from AWS SDK v2 (`aws-sdk`) to AWS SDK v3 (`@aws-sdk/client-s3`), since the v2 SDK is not provided in Node.js 18+ Lambda runtimes
+
 ## [12.1.3] - 2022-08-12
 
 - Uses Image Optimizer module of [Next.js 12.1.3](https://github.com/vercel/next.js/releases/tag/v12.1.3) ([#121](https://github.com/milliHQ/terraform-aws-next-js-image-optimization/pull/121))

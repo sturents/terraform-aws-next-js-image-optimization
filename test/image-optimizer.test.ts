@@ -2,7 +2,7 @@
 
 import * as path from 'path';
 
-import S3 from 'aws-sdk/clients/s3';
+import { S3Client } from '@aws-sdk/client-s3';
 import { extension as extensionMimeType } from 'mime-types';
 import {
   ImageConfig,
@@ -11,7 +11,7 @@ import {
 
 import { generateParams } from './utils/generate-params';
 import { runOptimizer } from './utils/run-optimizer';
-import { s3PublicDir } from './utils/s3-public-dir';
+import { localS3ClientConfig, s3PublicDir } from './utils/s3-public-dir';
 
 // 1 min timeout, since first request for S3 image can be pretty slow on local
 // machines
@@ -30,21 +30,14 @@ describe('unit', () => {
     dangerouslyAllowSVG: true,
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
   };
-  let s3: S3;
+  let s3: S3Client;
   let bucketName: string;
   const cacheControlHeader = 'public, max-age=123456';
-  const S3options: S3.Types.ClientConfiguration = {
-    accessKeyId: 'test',
-    secretAccessKey: 'testtest',
-    endpoint: s3Endpoint,
-    s3ForcePathStyle: true,
-    signatureVersion: 'v4',
-    sslEnabled: false,
-  };
+  const S3options = localS3ClientConfig(s3Endpoint);
 
   beforeAll(async () => {
     // Upload files to local s3 Server
-    s3 = new S3(S3options);
+    s3 = new S3Client(S3options);
 
     const upload = await s3PublicDir(s3, fixturesDir, cacheControlHeader);
     bucketName = upload.bucketName;

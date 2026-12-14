@@ -15,7 +15,7 @@ For the Terraform part you should have installed:
 
 For the worker component you should have installed:
 
-- [Node.js](https://nodejs.org/) at v14.0.0+
+- [Node.js](https://nodejs.org/) at v26.0.0+
 - [Yarn 1](https://classic.yarnpkg.com/) at v1.2.0+
 
 ## Development Workflow

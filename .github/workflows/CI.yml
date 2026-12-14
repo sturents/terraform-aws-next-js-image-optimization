@@ -9,15 +9,15 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    container: public.ecr.aws/sam/build-nodejs14.x:latest
+    container: public.ecr.aws/sam/build-nodejs26.x:latest
     steps:
       - name: Install yarn
         run: npm install --global yarn@1.22.17
 
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
 
       - name: Cache
-        uses: actions/cache@v2
+        uses: actions/cache@v6
         with:
           path: |
             .yarn
@@ -30,7 +30,7 @@ jobs:
           yarn workspace @millihq/tf-next-image-optimization build
 
       - name: Artifact
-        uses: actions/upload-artifact@v2
+        uses: actions/upload-artifact@v7
         with:
           name: lambda
           path: |
@@ -40,7 +40,7 @@ jobs:
 
   test-integration:
     runs-on: ubuntu-latest
-    container: public.ecr.aws/sam/build-nodejs14.x:latest
+    container: public.ecr.aws/sam/build-nodejs26.x:latest
 
     services:
       s3:
@@ -53,10 +53,10 @@ jobs:
       - name: Install yarn
         run: npm install --global yarn@1.22.17
 
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
 
       - name: Cache
-        uses: actions/cache@v2
+        uses: actions/cache@v6
         with:
           path: |
             .yarn
@@ -88,15 +88,22 @@ jobs:
 
     steps:
       - name: Setup AWS SAM
-        run: |
-          brew tap aws/tap
-          brew install aws-sam-cli
-          sam --version
+        uses: aws-actions/setup-sam@v3
+        with:
+          use-installer: true
 
-      - uses: actions/checkout@v2
+      - name: Print AWS SAM version
+        run: sam --version
+
+      - uses: actions/checkout@v7
+
+      - name: Setup node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
 
       - name: Cache
-        uses: actions/cache@v2
+        uses: actions/cache@v6
         with:
           path: |
             .yarn
@@ -107,7 +114,7 @@ jobs:
         run: yarn install --frozen-lockfile --check-files
 
       - name: Download artifact
-        uses: actions/download-artifact@v2
+        uses: actions/download-artifact@v8
         with:
           name: lambda
           path: lib
@@ -123,7 +130,7 @@ jobs:
     env:
       NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 25
 
@@ -131,23 +138,23 @@ jobs:
         run: git fetch --depth=1 origin +refs/tags/*:refs/tags/*
 
       - name: Setup node
-        uses: actions/setup-node@v2
+        uses: actions/setup-node@v7
         with:
-          node-version: '14'
+          node-version: '26'
           cache: 'yarn'
 
       - name: Install dependencies
         run: yarn --frozen-lockfile
 
       - name: Download build artifact
-        uses: actions/download-artifact@v2
+        uses: actions/download-artifact@v8
         with:
           name: lambda
           path: lib
 
       # git user is required (bot not used) by release-it
       - name: Set git user to GitHub Actions
-        uses: fregante/setup-git-user@v1.0.1
+        uses: fregante/setup-git-user@v2
 
       - name: Set registry for publish
         run: yarn config set registry https://registry.npmjs.org
