@@ -75,17 +75,10 @@ module "next_image_optimizer" {
 }
 ```
 
-### Use local worker component
+### Worker component
 
-Instead of downloading the worker component from npm you can also specify to use a local version (Make sure that you have built it before using!)
-
-```diff
-module "next_image_optimizer" {
-  source = "../.."
-  ...
-+ debug_use_local_packages = true
-}
-```
+The module deploys the committed `dist.zip` in the repository root.
+After changing anything in `lib/` or its dependencies, rebuild it with `yarn build:local` (see [Create application build](#create-application-build)) and commit the updated `dist.zip`.
 
 ## End-to-end testing (Node.js)
 
@@ -96,7 +89,7 @@ A local environment of AWS Lambda is created for this to simulate a execution un
 
 In order to run the e2e-tests locally, you need to install the following software:
 
-- [Docker Desktop + Docker Compose](https://www.docker.com/products/docker-desktop)  
+- [Docker Desktop + Docker Compose](https://www.docker.com/products/docker-desktop)
   (Docker Compose comes bundled with Docker Desktop on MacOS and Windows)
 - [AWS SAM CLI](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/serverless-sam-cli-install.html)
 
@@ -124,7 +117,7 @@ Creating the production build is done by running the following task in the root 
 yarn build:local
 ```
 
-When the task finished sucsessfully, you should see a new file `dist.zip` in the `lib/` subdirectory.
+When the task finished successfully, you should see an updated `dist.zip` in the root of the repository.
 
 ### Prepare tests
 

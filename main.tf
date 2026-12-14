@@ -2,17 +2,6 @@
 # Worker Lambda
 ###############
 
-module "lambda_content" {
-  source  = "milliHQ/download/npm"
-  version = "2.1.0"
-
-  module_name    = "@millihq/tf-next-image-optimization"
-  module_version = var.next_image_version
-  path_to_file   = "dist.zip"
-  use_local      = var.debug_use_local_packages
-  local_cwd      = path.module
-}
-
 module "image_optimizer" {
   source  = "terraform-aws-modules/lambda/aws"
   version = "3.1.0"
@@ -38,7 +27,7 @@ module "image_optimizer" {
   }
 
   create_package         = false
-  local_existing_package = module.lambda_content.rel_path
+  local_existing_package = "${path.module}/dist.zip"
 
   allowed_triggers = {
     AllowExecutionFromAPIGateway = {

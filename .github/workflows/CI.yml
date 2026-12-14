@@ -34,7 +34,7 @@ jobs:
         with:
           name: lambda
           path: |
-            lib/dist.zip
+            dist.zip
             lib/dist/**/*
           if-no-files-found: error
 
@@ -117,7 +117,7 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: lambda
-          path: lib
+          path: .
 
       - name: Run e2e-test
         run: yarn test:e2e --runInBand
@@ -150,7 +150,7 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: lambda
-          path: lib
+          path: .
 
       # git user is required (bot not used) by release-it
       - name: Set git user to GitHub Actions

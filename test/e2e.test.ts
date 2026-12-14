@@ -26,7 +26,7 @@ describe('[e2e]', () => {
   const route = '/_next/image';
   const hostIpAddress = getLocalIpAddressFromHost();
   const s3Endpoint = `${hostIpAddress}:9000`;
-  const pathToWorker = path.resolve(__dirname, '../lib');
+  const pathToWorker = path.resolve(__dirname, '..');
   const fixturesDir = path.resolve(__dirname, './fixtures');
   const cacheControlHeader = 'public, max-age=123456';
   let fixtureBucketName: string;
