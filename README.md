@@ -111,13 +111,13 @@ Then rebuild and redeploy your Next.js application to make use of the changed co
 | Name | Version |
 |------|---------|
 | terraform | >= 0.13 |
-| aws | >= 4.8 |
+| aws | >= 6.58 |
 
 ## Providers
 
 | Name | Version |
 |------|---------|
-| aws | >= 4.8 |
+| aws | >= 6.58 |
 
 ## Inputs
 
