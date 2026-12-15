@@ -1,5 +1,6 @@
 /**
- * Creates a bundled zip file with all dependencies for AWS Lambda
+ * Creates a bundled zip file with all dependencies for AWS Lambda.
+ * The zip (dist.zip in the repository root) is committed and used directly by the Terraform module.
  */
 
 const path = require('path');
@@ -37,7 +38,7 @@ async function main() {
   // Create zip file
   await new Promise((resolve, reject) => {
     const outputFile = fs.createWriteStream(
-      path.resolve(workspaceRoot, 'lib/dist.zip')
+      path.resolve(workspaceRoot, 'dist.zip')
     );
 
     outputFile.on('close', () => resolve());
@@ -48,13 +49,16 @@ async function main() {
     });
     archive.pipe(outputFile);
 
-    for (const file of fileList) {
+    // Fixed order and timestamps so an unchanged build produces an identical
+    // zip, and therefore no Lambda change in Terraform
+    for (const file of [...fileList].sort()) {
       // Remove lib/ and lib/dist/ prefix
       const fileName = file.replace(/^lib\/(dist\/)?/, '');
 
       archive.append(fs.createReadStream(path.join(workspaceRoot, file)), {
         name: fileName,
         mode: 0o666,
+        date: new Date('1980-01-01T00:00:00Z'),
       });
     }
     archive.finalize();

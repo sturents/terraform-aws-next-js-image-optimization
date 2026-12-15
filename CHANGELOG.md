@@ -5,6 +5,8 @@
 - Lambda runtime updated from `nodejs14.x` to `nodejs26.x`
 - Minimum required AWS provider version is now `6.58` (first version that supports the `nodejs26.x` runtime)
 - Migrates from AWS SDK v2 (`aws-sdk`) to AWS SDK v3 (`@aws-sdk/client-s3`), since the v2 SDK is not provided in Node.js 18+ Lambda runtimes
+- The Lambda package is no longer downloaded from npm. The built package is committed as `dist.zip` in the repository root and used directly by the module
+- Removes the `next_image_version` and `debug_use_local_packages` variables
 
 ## [12.1.3] - 2022-08-12
 

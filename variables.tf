@@ -1,12 +1,6 @@
 ##########
 # Settings
 ##########
-variable "next_image_version" {
-  description = "Next.js version from where you want to use the image optimizer from. Supports semver ranges."
-  type        = string
-  default     = "12.1.3"
-}
-
 variable "next_image_base_origin" {
   description = "Base URL where requests for absolute image paths should be resolved to. Should not have a trailing slash."
   type        = string
@@ -166,13 +160,4 @@ variable "tags" {
   description = "Tag metadata to label AWS resources that support tags."
   type        = map(string)
   default     = {}
-}
-
-#######
-# Debug
-#######
-variable "debug_use_local_packages" {
-  description = "(Debug) Use local packages instead of downloading them from npm."
-  type        = bool
-  default     = false
 }
